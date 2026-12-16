@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha lista de compras</title>
+<meta name="description" content="Lista de compras simples, salva no próprio navegador.">
+<meta name="theme-color" content="#0f4c36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:hsl(40 33% 97%);
+    --fg:hsl(155 10% 12%);
+    --card:#ffffff;
+    --primary:hsl(158 62% 24%);
+    --primary-fg:hsl(40 33% 97%);
+    --muted:hsl(40 22% 94%);
+    --muted-fg:hsl(155 7% 43%);
+    --accent:hsl(152 42% 91%);
+    --accent-fg:hsl(158 62% 20%);
+    --border:hsl(40 16% 88%);
+    --input:hsl(40 16% 86%);
+    --danger:hsl(0 70% 48%);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,.brand,.total,.eyebrow{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
+  .logo{
+    display:grid;place-items:center;width:36px;height:36px;border-radius:12px;
+    background:var(--primary);color:var(--primary-fg);font-size:18px;
+    box-shadow:0 1px 2px rgba(20,30,20,.12)
+  }
+  .dot{color:var(--primary)}
+  .hint{margin:0;font-size:12px;color:var(--muted-fg)}
+  .hero{
+    background:var(--primary);color:var(--primary-fg);border-radius:24px;padding:22px 24px;
+    box-shadow:0 18px 32px -18px rgba(15,76,54,.55);margin-bottom:20px
+  }
+  .eyebrow{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;opacity:.6}
+  .total{margin:6px 0 0;font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+  .sub{margin:6px 0 0;font-size:13px;opacity:.75}
+  .add{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:18px}
+  .add input,.add select,.add button{font:inherit}
+  #nome{
+    width:100%;height:46px;border-radius:12px;border:1px solid var(--input);background:var(--card);
+    padding:0 14px;font-size:15px;color:var(--fg);outline:none;transition:border-color .15s,box-shadow .15s
+  }
+  #nome:focus{border-color:rgba(15,76,54,.45);box-shadow:0 0 0 3px rgba(15,76,54,.12)}
+  .row{display:grid;grid-template-columns:72px 96px 1fr 1fr auto;gap:8px;margin-top:10px}
+  .row input,.row select{
+    height:42px;min-width:0;border-radius:12px;border:1px solid var(--input);background:var(--card);
+    padding:0 10px;font-size:13px;color:var(--fg);outline:none
+  }
+  .row input:focus,.row select:focus{border-color:rgba(15,76,54,.45);box-shadow:0 0 0 3px rgba(15,76,54,.12)}
+  .row button{
+    height:42px;border:0;border-radius:12px;background:var(--primary);color:var(--primary-fg);
+    font-size:13px;font-weight:700;padding:0 18px;cursor:pointer;transition:filter .15s,transform .1s
+  }
+  .row button:hover{filter:brightness(1.12)}
+  .row button:active{transform:scale(.99)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--border);
+    background:var(--card);color:var(--muted-fg);font-size:12px;font-weight:500;padding:7px 12px;
+    cursor:pointer;transition:border-color .15s,color .15s
+  }
+  .chip:hover{border-color:rgba(15,76,54,.4);color:var(--fg)}
+  .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+  .chip i{width:6px;height:6px;border-radius:999px;background:currentColor;opacity:.9}
+  .chip:not([aria-pressed="true"]) i{opacity:1}
+  .list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .list-head h2{margin:0;font-size:13px;font-weight:700}
+  .list-head div{display:flex;align-items:center;gap:12px}
+  .link{
+    border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted-fg);
+    cursor:pointer;display:none
+  }
+  .link:hover{color:var(--danger)}
+  .link.on{display:inline}
+  #contagem{font-size:12px;color:var(--muted-fg)}
+  ul{margin:0;padding:0;list-style:none}
+  li{
+    display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border);
+    transition:background .15s
+  }
+  li:first-child{border-top:0}
+  li:hover{background:hsl(40 22% 98%)}
+  .check{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--input);
+    background:var(--card);color:transparent;font-size:13px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;padding:0;transition:background .15s,border-color .15s
+  }
+  .check:hover{border-color:var(--primary)}
+  .info{flex:1 1 auto;min-width:0}
+  .nome{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+  .meta{margin:2px 0 0;font-size:12px;color:var(--muted-fg);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .meta i{width:6px;height:6px;border-radius:999px;display:inline-block}
+  .preco{margin:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .preco.sem{color:var(--muted-fg);font-weight:500}
+  .del{
+    flex:0 0 auto;border:0;background:none;color:var(--muted-fg);font-size:20px;line-height:1;
+    cursor:pointer;padding:2px 4px;border-radius:8px;transition:color .15s,background .15s
+  }
+  .del:hover{color:var(--danger);background:rgba(220,38,38,.08)}
+  li.done .nome{text-decoration:line-through;color:var(--muted-fg)}
+  li.done .preco{color:var(--muted-fg);font-weight:500}
+  li.done .check{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+  .empty{margin:0;padding:44px 16px;text-align:center;font-size:13px;color:var(--muted-fg)}
+  .foot{margin:22px 0 0;font-size:11px;line-height:1.6;color:var(--muted-fg);text-align:center}
+  @media (max-width:640px){
+    .row{grid-template-columns:1fr 1fr}
+    .row button{grid-column:1 / -1}
+  }
+</style>
+<script>
+    (function() {
+        var buffer = window.__base44_preview_native_failures;
+        if (!buffer || buffer.version !== 1 || !Array.isArray(buffer.entries)) {
+            buffer = { version: 1, entries: [], listenersInstalled: false };
+            window.__base44_preview_native_failures = buffer;
+        }
+        if (buffer.listenersInstalled) return;
+        function value(object, key) {
+            return object && typeof object[key] === 'string' ? object[key] : '';
+        }
+        function append(message) {
+            if (!message) return;
+            var normalizedMessage = String(message).slice(0, 5000);
+            for (var index = buffer.entries.length - 1; index >= 0; index--) {
+                var existing = buffer.entries[index];
+                if (existing && existing.level === 'error' && existing.message === normalizedMessage) {
+                    buffer.entries.splice(index, 1);
+                }
+            }
+            buffer.entries.push({
+                level: 'error',
+                message: normalizedMessage,
+                timestamp: Date.now()
+            });
+            if (buffer.entries.length > 100) {
+                buffer.entries.splice(0, buffer.entries.length - 100);
+            }
+        }
+        buffer.append = append;
+        function handleError(event) {
+            var target = event && event.target;
+            var tagName = value(target, 'tagName').toLowerCase() || 'window';
+            var isModule = tagName === 'script' && value(target, 'type').toLowerCase() === 'module';
+            var resourceType = isModule ? 'module' : tagName;
+            var url = value(target, 'src') || value(target, 'href') || value(event, 'filename');
+            var detail = value(event, 'message') || value(event && event.error, 'message');
+            var prefix = tagName === 'window' ? 'Native browser error' : 'Failed to load ' + resourceType;
+            append(prefix + (url ? ' ' + url : '') + (detail ? ': ' + detail : ''));
+        }
+        function rejectionReason(reason) {
+            if (typeof reason === 'string') return reason;
+            var message = value(reason, 'message');
+            if (message) return message;
+            try { return JSON.stringify(reason) || String(reason); }
+            catch (e) { return String(reason); }
+        }
+        function handleRejection(event) {
+            append('Unhandled promise rejection: ' + rejectionReason(event && event.reason));
+        }
+        function handleCspViolation(event) {
+            var blockedUri = value(event, 'blockedURI') || 'resource';
+            var directive = value(event, 'violatedDirective');
+            append('Content Security Policy blocked ' + blockedUri + (directive ? ' (' + directive + ')' : ''));
+        }
+        function overlayText(root, selector) {
+            var element = root && root.querySelector(selector);
+            return value(element, 'textContent').trim();
+        }
+        function captureViteOverlay(overlay) {
+            var root = overlay && overlay.shadowRoot;
+            var message = overlayText(root, '.message-body');
+            if (!message) return;
+            var plugin = overlayText(root, '.plugin');
+            var details = ['Vite build error: ' + (plugin ? plugin + ' ' : '') + message];
+            var file = overlayText(root, '.file');
+            var frame = overlayText(root, '.frame');
+            var stack = overlayText(root, '.stack');
+            if (file) details.push('File: ' + file);
+            if (frame) details.push(frame);
+            if (stack) details.push(stack);
+            append(details.join(String.fromCharCode(10)));
+        }
+        function captureViteOverlays(node) {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('vite-error-overlay')) captureViteOverlay(node);
+            if (!node.querySelectorAll) return;
+            var overlays = node.querySelectorAll('vite-error-overlay');
+            for (var index = 0; index < overlays.length; index++) captureViteOverlay(overlays[index]);
+        }
+        window.addEventListener('error', handleError, true);
+        window.addEventListener('unhandledrejection', handleRejection);
+        window.addEventListener('securitypolicyviolation', handleCspViolation);
+        if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+            captureViteOverlays(document.documentElement);
+            new MutationObserver(function(records) {
+                for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
+                    var nodes = records[recordIndex].addedNodes;
+                    for (var nodeIndex = 0; nodeIndex < nodes.length; nodeIndex++) {
+                        captureViteOverlays(nodes[nodeIndex]);
+                    }
+                }
+            }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+        buffer.listenersInstalled = true;
+    })();
+    </script><script data-preview-data-env-pin="true">
+    (function() {
+        var KEY = 'base44_data_env';
+        var APP_API_PATH = "/api/apps/6b21f5606b7663a581d2f98c/";
+        var STORAGE_KEY = KEY + ':' + APP_API_PATH;
+        var API_ORIGINS = ["https://app.base44.com", "https://base44.app"].map(function(u) { return new URL(u).origin; });
+        var REQUEST_INIT_KEYS = [
+            'method', 'headers', 'credentials', 'mode', 'cache', 'redirect',
+            'referrer', 'referrerPolicy', 'integrity', 'keepalive', 'signal', 'priority',
+        ];
+        var env = new URLSearchParams(window.location.search).get(KEY);
+        try {
+            if (env === 'dev' || env === 'prod') sessionStorage.setItem(STORAGE_KEY, env);
+            else env = sessionStorage.getItem(STORAGE_KEY);
+        } catch (e) {}
+        if (env !== 'dev' && env !== 'prod') return;
+        function pin(url) {
+            try {
+                var u = new URL(url, window.location.href);
+                var sameOrigin = u.origin === window.location.origin;
+                if (!sameOrigin && API_ORIGINS.indexOf(u.origin) === -1) return url;
+                // The app's own server routes and TanStack server functions build
+                // their SDK client from this request, so they need the selection too.
+                var appServerPath = sameOrigin && (
+                    u.pathname.startsWith('/api/') || u.pathname.startsWith('/_serverFn/')
+                );
+                if (!appServerPath && !u.pathname.startsWith(APP_API_PATH)) return url;
+                // Privileged function/agent routes trust this app's Preview host,
+                // not a dev parameter sent to the generic SDK API origin.
+                if (u.origin !== window.location.origin && (
+                    u.pathname.startsWith(APP_API_PATH + 'functions/') ||
+                    u.pathname.startsWith(APP_API_PATH + 'agents/')
+                )) {
+                    u = new URL(u.pathname + u.search + u.hash, window.location.origin);
+                }
+                u.searchParams.set(KEY, env);
+                return u.toString();
+            } catch (e) { return url; }
+        }
+        var origFetch = window.fetch;
+        window.fetch = function(input, init) {
+            if (typeof input === 'string' || input instanceof URL) {
+                return origFetch.call(this, pin(String(input)), init);
+            }
+            if (!input || !input.url) return origFetch.call(this, input, init);
+            var pinned = pin(input.url);
+            if (pinned === input.url) return origFetch.call(this, input, init);
+            try {
+                input = new Request(input, init);
+                if (!input.keepalive || !input.body) {
+                    return origFetch.call(this, new Request(pinned, input));
+                }
+                // RequestInit exposes an existing body as a stream, which Fetch
+                // forbids with keepalive. Buffer only that case, after init overrides.
+                var self = this;
+                return input.blob().then(function(body) {
+                    var rebuilt = { body: body };
+                    REQUEST_INIT_KEYS.forEach(function(key) {
+                        if (input[key] !== undefined) rebuilt[key] = input[key];
+                    });
+                    return origFetch.call(self, new Request(pinned, rebuilt));
+                });
+            } catch (error) { return Promise.reject(error); }
+        };
+        var origOpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url) {
+            arguments[1] = pin(String(url));
+            return origOpen.apply(this, arguments);
+        };
+    })();
+    </script><script defer data-preview-inject="true" data-parent-origins="https://app.base44.com https://superagent.base44.com" data-app-id="6b21f5606b7663a581d2f98c" data-preview-type="latest_preview" data-rum-app-id="db50c921-10c3-4f12-bccb-950fa174b708" data-rum-client-token="pubfe8a4f2972b412b4556fd67e77f82cb4" data-dd-site="datadoghq.com" src="https://app.base44.com/builder-bridge.js?t=1797450774"></script><script>
+    (function() {
+        var IGNORE = { SCRIPT: 1, STYLE: 1, LINK: 1, META: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+        const fire = () => window.parent.postMessage({ type: 'IFRAME_CONTENT_READY' }, '*');
+        function check() {
+            var body = document.body;
+            if (!body) return false;
+            for (var idx = 0; idx < body.children.length; idx++) {
+                if (!IGNORE[body.children[idx].tagName]) return true;
+            }
+            return false;
+        }
+        function start() {
+            if (check()) { fire(); return; }
+            var observer = new MutationObserver(function() {
+                if (check()) { fire(); observer.disconnect(); }
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var APP_ID = "6b21f5606b7663a581d2f98c";
+        var PREVIEW_TYPE = "latest_preview";
+        var on404 = false;
+        var booted = false;
+        function detect() { return !!document.querySelector('[data-source-location^="PageNotFound:"]'); }
+        function payload() { return { app_id: APP_ID, preview_type: PREVIEW_TYPE, url_path: window.location.pathname }; }
+        function tick() {
+            var now = detect();
+            if (now && !on404) {
+                on404 = true;
+                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND', payload: payload() }, '*');
+            } else if (!now && (on404 || !booted)) {
+                // On first tick of a fresh document, emit a cleared signal even when
+                // not currently on a 404 — the parent may have latched is404=true from
+                // a previous document at the same URL (e.g. after an iframe reload).
+                on404 = false;
+                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND_CLEARED', payload: payload() }, '*');
+            }
+            booted = true;
+        }
+        function start() {
+            tick();
+            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var HEADINGS = ["Your app will appear here", "Your app starts here"];
+        var shown = false;
+        var booted = false;
+        var documentId = Math.random().toString(36).slice(2);
+        function detect() {
+            var hs = document.getElementsByTagName('h1');
+            for (var i = 0; i < hs.length; i++) {
+                if (HEADINGS.indexOf((hs[i].textContent || '').trim()) !== -1) return true;
+            }
+            return false;
+        }
+        function payload() { return { app_id: "6b21f5606b7663a581d2f98c", preview_type: "latest_preview", url_path: window.location.pathname, document_id: documentId }; }
+        function tick() {
+            var now = detect();
+            if (now && !shown) {
+                shown = true;
+                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_SHOWN', payload: payload() }, '*');
+            } else if (!now && (shown || !booted)) {
+                shown = false;
+                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_CLEARED', payload: payload() }, '*');
+            }
+            booted = true;
+        }
+        function start() {
+            tick();
+            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        function postUnsupported(reason) {
+            window.parent.postMessage({
+                type: 'IFRAME_FIRST_CONTENTFUL_PAINT_UNSUPPORTED',
+                payload: { reason: reason, userAgent: navigator.userAgent }
+            }, '*');
+        }
+        if (typeof PerformanceObserver === 'undefined') {
+            postUnsupported('no_performance_observer');
+            return;
+        }
+        try {
+            var obs = new PerformanceObserver(function(list) {
+                var entries = list.getEntries();
+                for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].name === 'first-contentful-paint') {
+                        obs.disconnect();
+                        window.parent.postMessage({ type: 'IFRAME_FIRST_CONTENTFUL_PAINT' }, '*');
+                        return;
+                    }
+                }
+            });
+            obs.observe({ type: 'paint', buffered: true });
+        } catch (e) {
+            postUnsupported('observe_threw:' + (e && e.name ? e.name : 'Error'));
+        }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var lastUrl = window.location.href;
+        function notify() {
+            var url = window.location.href;
+            if (url === lastUrl) return;
+            lastUrl = url;
+            window.parent.postMessage({ type: 'APP_CHANGED_URL', url: url }, '*');
+        }
+        var origPush = history.pushState.bind(history);
+        history.pushState = function() { origPush.apply(history, arguments); notify(); };
+        var origReplace = history.replaceState.bind(history);
+        history.replaceState = function() { origReplace.apply(history, arguments); notify(); };
+        window.addEventListener('popstate', notify);
+        window.parent.postMessage({ type: 'APP_CHANGED_URL', url: window.location.href }, '*');
+    })();
+    </script><script>
+        (function() {
+            var INTERVAL_MS = 30 * 60 * 1000;
+            var PROBE_MS = 15 * 1000;
+            var last = Date.now();
+            function renew() {
+                last = Date.now();
+                fetch("/base44-preview-session", {
+                    credentials: 'same-origin', cache: 'no-store', headers: {"x-base44-preview-keepalive": "1"}
+                }).then(function(r) {
+                    if ((r.status === 401 || r.status === 403) && window.self !== window.top) window.parent.postMessage({ type: "preview:sessionExpired" }, '*');
+                }).catch(function() {});
+            }
+            setInterval(renew, INTERVAL_MS);
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible' && Date.now() - last >= INTERVAL_MS) renew();
+            });
+            // A refused module is an opaque load error (WebKit has no responseStatus), and a grant keyed on IP+UA
+            // ends mid-page when the client's IP changes, so ask whether the session is still there.
+            var pending = 0;
+            function probe() {
+                var wait = last + PROBE_MS - Date.now();
+                if (wait <= 0) renew();
+                else if (!pending) pending = setTimeout(function() { pending = 0; renew(); }, wait);
+            }
+            window.addEventListener('error', probe, true);
+            window.addEventListener('unhandledrejection', probe);
+        })();
+        </script></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">🛒</span>Lista<span class="dot">.</span></div>
+    <p class="hint">Salva neste navegador</p>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Total estimado</p>
+    <p class="total" id="total">R$ 0,00</p>
+    <p class="sub" id="sub">0 produtos · 0 no carrinho</p>
+  </section>
+
+  <form class="add" id="form" autocomplete="off">
+    <input id="nome" placeholder="O que você precisa comprar?" aria-label="Produto" maxlength="120" required>
+    <div class="row">
+      <input id="qtd" type="number" min="0" step="0.01" value="1" aria-label="Quantidade">
+      <select id="unidade" aria-label="Unidade"></select>
+      <input id="preco" type="number" min="0" step="0.01" placeholder="Preço (opcional)" aria-label="Preço unitário">
+      <select id="categoria" aria-label="Categoria"></select>
+      <button type="submit">Adicionar</button>
+    </div>
+  </form>
+
+  <div class="chips" id="chips"></div>
+
+  <section class="list">
+    <div class="list-head">
+      <h2>Produtos</h2>
+      <div>
+        <button type="button" class="link" id="limpar">Limpar comprados</button>
+        <span id="contagem">0 itens</span>
+      </div>
+    </div>
+    <ul id="itens"></ul>
+    <p class="empty" id="vazio">Sua lista está vazia. Adicione o primeiro produto acima.</p>
+  </section>
+
+  <p class="foot">
+    Seus dados ficam apenas neste navegador. Nada é enviado para servidor algum.<br>
+    Limpar os dados do navegador apaga a lista.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CHAVE = "lista-compras-v1";
+  var CATEGORIAS = [
+    { id: "alimentos", nome: "Alimentos e bebidas", cor: "#16A34A" },
+    { id: "limpeza", nome: "Limpeza da casa", cor: "#8B5CF6" },
+    { id: "higiene", nome: "Higiene e cuidados", cor: "#EC4899" },
+    { id: "pets", nome: "Pets", cor: "#F59E0B" },
+    { id: "outros", nome: "Outros", cor: "#6B7280" }
+  ];
+  var UNIDADES = ["un", "kg", "g", "l", "ml", "pacote"];
+
+  var itens = carregar();
+  var filtro = "todos";
+
+  var elForm = document.getElementById("form");
+  var elNome = document.getElementById("nome");
+  var elQtd = document.getElementById("qtd");
+  var elUnidade = document.getElementById("unidade");
+  var elPreco = document.getElementById("preco");
+  var elCategoria = document.getElementById("categoria");
+  var elChips = document.getElementById("chips");
+  var elItens = document.getElementById("itens");
+  var elVazio = document.getElementById("vazio");
+  var elTotal = document.getElementById("total");
+  var elSub = document.getElementById("sub");
+  var elContagem = document.getElementById("contagem");
+  var elLimpar = document.getElementById("limpar");
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      var lista = bruto ? JSON.parse(bruto) : [];
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function salvar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(itens));
+    } catch (e) {
+      /* armazenamento indisponível */
+    }
+  }
+
+  function esc(valor) {
+    return String(valor).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function brl(valor) {
+    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor || 0);
+  }
+
+  function categoriaInfo(id) {
+    for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIAS[i].id === id) return CATEGORIAS[i];
+    return CATEGORIAS[CATEGORIAS.length - 1];
+  }
+
+  function totalItem(item) {
+    return (Number(item.qtd) || 1) * (Number(item.preco) || 0);
+  }
+
+  function novoId() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return "i" + Date.now() + Math.random().toString(16).slice(2);
+  }
+
+  function montarOpcoes() {
+    elUnidade.innerHTML = UNIDADES.map(function (u) {
+      return '<option value="' + u + '">' + u + "</option>";
+    }).join("");
+    elCategoria.innerHTML = CATEGORIAS.map(function (c) {
+      return '<option value="' + c.id + '">' + esc(c.nome) + "</option>";
+    }).join("");
+  }
+
+  function renderChips() {
+    var total = itens.length;
+    var html = '<button type="button" class="chip" data-filtro="todos" aria-pressed="' +
+      (filtro === "todos") + '">Todos (' + total + ")</button>";
+
+    html += CATEGORIAS.map(function (c) {
+      var qtd = itens.filter(function (i) {
+        return (i.categoria || "outros") === c.id;
+      }).length;
+      return '<button type="button" class="chip" data-filtro="' + c.id + '" aria-pressed="' +
+        (filtro === c.id) + '"><i style="background:' + c.cor + '"></i>' + esc(c.nome) +
+        (qtd ? " (" + qtd + ")" : "") + "</button>";
+    }).join("");
+
+    elChips.innerHTML = html;
+  }
+
+  function renderItens() {
+    var visiveis = filtro === "todos"
+      ? itens
+      : itens.filter(function (i) { return (i.categoria || "outros") === filtro; });
+
+    elItens.innerHTML = visiveis.map(function (item) {
+      var cat = categoriaInfo(item.categoria);
+      var qtd = Number(item.qtd) || 1;
+      var preco = Number(item.preco) || 0;
+      var temPreco = preco > 0;
+
+      var meta = '<i style="background:' + cat.cor + '"></i>' + esc(cat.nome) +
+        " · " + esc(qtd) + " " + esc(item.unidade || "un");
+
+      return '<li class="' + (item.comprado ? "done" : "") + '" data-id="' + esc(item.id) + '">' +
+        '<button type="button" class="check" data-acao="toggle" aria-label="' +
+        (item.comprado ? "Marcar como pendente" : "Marcar como comprado") + '">✓</button>' +
+        '<div class="info"><p class="nome">' + esc(item.nome) + '</p>' +
+        '<p class="meta">' + meta + "</p></div>" +
+        '<p class="preco' + (temPreco ? "" : " sem") + '">' + (temPreco ? brl(totalItem(item)) : "—") + "</p>" +
+        '<button type="button" class="del" data-acao="remover" aria-label="Remover produto">×</button>' +
+        "</li>";
+    }).join("");
+
+    elVazio.style.display = visiveis.length ? "none" : "block";
+    elVazio.textContent = itens.length
+      ? "Nenhum produto nesta categoria."
+      : "Sua lista está vazia. Adicione o primeiro produto acima.";
+  }
+
+  function renderResumo() {
+    var total = itens.reduce(function (s, i) { return s + totalItem(i); }, 0);
+    var comprados = itens.filter(function (i) { return i.comprado; }).length;
+
+    elTotal.textContent = brl(total);
+    elSub.textContent = itens.length + (itens.length === 1 ? " produto" : " produtos") +
+      " · " + comprados + " no carrinho";
+    elContagem.textContent = itens.length + (itens.length === 1 ? " item" : " itens");
+    elLimpar.className = comprados > 0 ? "link on" : "link";
+  }
+
+  function render() {
+    renderChips();
+    renderItens();
+    renderResumo();
+  }
+
+  elForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nome = elNome.value.trim();
+    if (!nome) return;
+
+    itens.push({
+      id: novoId(),
+      nome: nome,
+      qtd: Number(elQtd.value) || 1,
+      unidade: elUnidade.value,
+      preco: Number(elPreco.value) || 0,
+      categoria: elCategoria.value,
+      comprado: false
+    });
+
+    salvar();
+    elNome.value = "";
+    elPreco.value = "";
+    elQtd.value = "1";
+    elNome.focus();
+    render();
+  });
+
+  elItens.addEventListener("click", function (e) {
+    var botao = e.target.closest("[data-acao]");
+    if (!botao) return;
+    var li = botao.closest("li");
+    if (!li) return;
+    var id = li.getAttribute("data-id");
+    var acao = botao.getAttribute("data-acao");
+
+    if (acao === "toggle") {
+      itens = itens.map(function (i) {
+        return i.id === id ? Object.assign({}, i, { comprado: !i.comprado }) : i;
+      });
+    } else if (acao === "remover") {
+      itens = itens.filter(function (i) { return i.id !== id; });
+    }
+
+    salvar();
+    render();
+  });
+
+  elChips.addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-filtro]");
+    if (!chip) return;
+    filtro = chip.getAttribute("data-filtro");
+    render();
+  });
+
+  elLimpar.addEventListener("click", function () {
+    itens = itens.filter(function (i) { return !i.comprado; });
+    salvar();
+    render();
+  });
+
+  montarOpcoes();
+  render();
+})();
+</script>
+</body>
+</html>
